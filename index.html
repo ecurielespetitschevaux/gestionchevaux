@@ -211,7 +211,7 @@ function autoTxt(t,i){
   case"foinMm":{const a=by(H.filter(h=>h.foinM&&h.foinT==="mouille"));return a.length?a.map(h=>h.name+(h.mq?" : "+h.mq:"")).join(" · "):null}
   case"mouille":{const a=by(H.filter(h=>h.foinT==="mouille"));return a.length?a.map(h=>h.name+(h.mq?" : "+h.mq:"")).join(" · "):null}
   case"foin18":{const a=by(H.filter(h=>h.foin18));return a.length?a.map(h=>h.name+(h.foinT==="mouille"?" (mouillé)":" (sec)")).join(", "):null}
-  case"hayDue":{const a=by(H.filter(h=>h.cat==="fullpre"&&due(h)));return a.length?a.map(h=>h.name+(lastHay(h)?" (dernier foin "+ago(lastHay(h))+")":" (aucun foin noté)")).join(", "):null}
+  case"hayDue":{const l=lastPlace("fullpre");return !l||dd(TODAY,l)>=2?"Full pré"+(l?" (dernier foin "+ago(l)+")":" (aucun foin noté)"):null}
   case"outCollectif":return out(NF.filter(h=>h.pk==="collectif"&&am(h)&&!h.foinM));
   case"outInd":return out(NF.filter(h=>h.pk==="individuel"&&am(h)&&!h.foinM));
   case"outProp":return out(NF.filter(h=>h.cat==="proprio"&&h.pk!=="individuel"&&am(h)&&!h.foinM));
@@ -265,30 +265,29 @@ function tedit(t,ds,weekly){
  const dl=$("#t-del");if(dl)dl.onclick=async()=>{if(dl.dataset.s!=="1"){dl.dataset.s="1";dl.textContent="Confirmer la suppression";return}try{await TC.doc(t.id).delete();$("#ov").innerHTML=""}catch(x){}};
 }
 /* ---------- foin full pré ---------- */
+const PLACES=[["fullpre","Full pré"],["stab","Stabulation"]];
+function placeRows(pl){const g={};HAY.forEach(x=>{const q=x.place||(x.horse?"fullpre":"");if(q!==pl)return;(g[x.date]=g[x.date]||{date:x.date,who:{},ids:[]});if(x.who)g[x.date].who[x.who]=1;g[x.date].ids.push(x.id)});return Object.values(g).sort((a,b)=>b.date.localeCompare(a.date))}
+function lastPlace(pl){const r=placeRows(pl)[0];if(r)return r.date;return pl==="fullpre"?H.filter(h=>h.cat==="fullpre"&&h.lastHay).map(h=>h.lastHay).sort().pop()||"":""}
 function hview(){
- const f=H.filter(h=>h.cat==="fullpre").sort(byName);
- let o=`<h2>Foin des chevaux en full pré</h2>`;
- if(!f.length)return o+`<div class="empty">Aucun cheval en full pré.</div>`;
- o+=`<div class="card">`+f.map(h=>{const l=lastHay(h);return `<div class="hv" style="border-top:0"><b>${esc(h.name)}</b><span>${due(h)?'<span class="b r">Foin à mettre</span>':'<span class="b">OK</span>'} <span style="color:var(--mut)">${l?ago(l):"aucun foin noté"}</span></span></div>`}).join("")+`</div>`;
- o+=`<button class="btn" style="width:100%;margin-bottom:12px" data-hayadd="">+ Nouveau round de foin</button>`;
- const ids=new Set(f.map(h=>h.id)),g={};
- HAY.filter(x=>ids.has(x.horse)).forEach(x=>{(g[x.date]=g[x.date]||{date:x.date,who:{},ids:[]});if(x.who)g[x.date].who[x.who]=1;g[x.date].ids.push(x.id)});
- const rows=Object.values(g).sort((a,b)=>b.date.localeCompare(a.date));
- if(!rows.length)return o+`<div class="empty">Aucun foin noté pour l’instant.</div>`;
- const J=n=>n+" jour"+(n>1?"s":""),gp=rows.map((r,i)=>i<rows.length-1?dd(r.date,rows[i+1].date):null),k=gp.filter(x=>x!==null),avg=k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length*10)/10:null;
- o+=`<div class="card" style="font-size:15px">Dernier round il y a <b>${J(Math.max(0,dd(TODAY,rows[0].date)))}</b>${avg!==null?` · en moyenne un round tous les <b>${avg} jours</b>`:""}.</div>`;
- o+=`<table class="ct"><tr><th>Date</th><th>Jours depuis le dernier round</th><th></th></tr>`+rows.map((r,i)=>`<tr><td>${esc(dateFr(r.date))}<div style="font-weight:normal;color:var(--mut);font-size:12px">${esc(Object.keys(r.who).join(", "))}</div></td><td>${gp[i]!==null?"<b>"+J(gp[i])+"</b>":'<span style="color:var(--mut)">premier noté</span>'}</td><td><button class="ed" data-haydel="${esc(r.ids.join(","))}">✕</button></td></tr>`).join("")+`</table>`;
+ const J=n=>n+" jour"+(n>1?"s":"");
+ let o=`<h2>Foin</h2><button class="btn" style="width:100%;margin-bottom:12px" data-hayadd="x">+ Foin remis</button>`;
+ PLACES.forEach(([pl,label])=>{
+  const rows=placeRows(pl),l=lastPlace(pl),gp=rows.map((r,i)=>i<rows.length-1?dd(r.date,rows[i+1].date):null),k=gp.filter(x=>x!==null),avg=k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length*10)/10:null;
+  const late=pl==="fullpre"&&(!l||dd(TODAY,l)>=2);
+  o+=`<div class="card"><b style="font-size:18px">${label}</b> ${pl==="fullpre"?(late?'<span class="b r">Foin à mettre</span>':'<span class="b">OK</span>'):""}
+  <div style="margin:6px 0 10px;font-size:15px">${l?`Dernier foin : <b>${esc(dateFr(l))}</b> (${ago(l)})`:"Aucun foin noté pour l’instant."}${avg!==null?`<div style="color:var(--mut);font-size:14px">En moyenne tous les ${avg} jours</div>`:""}</div>
+  ${rows.length?`<table class="ct"><tr><th>Date</th><th>Jours depuis le dernier round</th><th></th></tr>`+rows.map((r,i)=>`<tr><td>${esc(dateFr(r.date))}<div style="font-weight:normal;color:var(--mut);font-size:12px">${esc(Object.keys(r.who).join(", "))}</div></td><td>${gp[i]!==null?"<b>"+J(gp[i])+"</b>":'<span style="color:var(--mut)">premier noté</span>'}</td><td><button class="ed" data-haydel="${esc(r.ids.join(","))}">✕</button></td></tr>`).join("")+`</table>`:""}
+  <div class="acts"><button class="btn alt" data-hayadd="${pl}">+ Foin remis : ${label}</button></div></div>`});
  return o;
 }
 function haySheet(pre){
- const f=H.filter(h=>h.cat==="fullpre").sort(byName);
- $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">Foin mis</h2><label>Quels chevaux ?</label><div class="chips">${f.map(h=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" class="hy-h" value="${esc(h.id)}"${h.id===pre?" checked":""} style="margin:0">${esc(h.name)}</label>`).join("")}</div>
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">Foin remis</h2><label>Où ?</label><div class="chips">${PLACES.map(([pl,l])=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" class="hy-h" value="${pl}"${pl===pre?" checked":""} style="margin:0">${l}</label>`).join("")}</div>
  <label>Date</label><input id="hy-d" type="date" value="${TODAY}"><label>Mis par</label><select id="hy-w">${PEOPLE.map(p=>`<option${p===ME?" selected":""}>${p}</option>`).join("")}</select>
  <div class="acts"><button class="btn" id="hy-ok">Enregistrer</button><button class="btn alt" id="hy-no">Annuler</button></div></div></div>`;
  $("#hy-no").onclick=()=>$("#ov").innerHTML="";
- $("#hy-ok").onclick=async()=>{const ids=[...document.querySelectorAll(".hy-h")].filter(c=>c.checked).map(c=>c.value),date=$("#hy-d").value||TODAY,who=$("#hy-w").value;if(!ids.length)return;
-  try{await Promise.all(ids.map(id=>HCOL.add({horse:id,date,who,t:Date.now()})));$("#ov").innerHTML="";
-   const names=ids.map(id=>(H.find(h=>h.id===id)||{}).name).filter(Boolean);logAct(names.join(" et "),"du foin a été mis à "+names.join(" et ")+" le "+dateFr(date)+".",who)}catch(e){$("#hy-ok").textContent="Échec, réessaie"}};
+ $("#hy-ok").onclick=async()=>{const ps=[...document.querySelectorAll(".hy-h")].filter(c=>c.checked).map(c=>c.value),date=$("#hy-d").value||TODAY,who=$("#hy-w").value;if(!ps.length){$("#hy-ok").textContent="Coche un lieu";return}
+  try{await Promise.all(ps.map(pl=>HCOL.add({place:pl,date,who,t:Date.now()})));$("#ov").innerHTML="";
+   const names=ps.map(pl=>pl==="stab"?"la stabulation":"le full pré");logAct("Foin","du foin a été mis dans "+names.join(" et ")+" le "+dateFr(date)+".",who)}catch(e){$("#hy-ok").textContent="Échec, réessaie"}};
 }
 /* ---------- infos en vrac, protocoles, activité ---------- */
 function iview(){
@@ -430,7 +429,7 @@ const NEWT=[
  T("m-akyda","Nourrir",A7,"09:00",4,{horses:["akyda"]}),
  T("m-foinsec","Mettre le foin sec aux chevaux qui en ont",A7,"09:00",5,{auto:"foinMs"}),
  T("m-foinmouille","Mettre le foin mouillé (quantités)",A7,"09:00",6,{auto:"foinMm"}),
- T("m-hay","Foin des chevaux en full pré à mettre",A7,"09:00",7,{auto:"hayDue"}),
+ T("m-hay","Foin du full pré à mettre",A7,"09:00",7,{auto:"hayDue"}),
  T("m-945c","Changer les couvertures",WK,"09:45",1,{horses:["haribo","comete","happy","califa","chouchen","baccara","joker","itsy"]}),
  T("m-945a","Sortir au pré collectif : poneys et shetlands de club",WK,"09:45",2,{auto:"outCollectif"}),
  T("m-945b","Sortir au pré individuel",WK,"09:45",3,{auto:"outInd"}),
