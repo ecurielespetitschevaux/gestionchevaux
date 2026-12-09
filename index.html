@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Petits Chevaux – Suivi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Petits Chevaux">
+<meta name="theme-color" content="#f7f4ee">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f7f4ee;--card:#ffffff;--ink:#1c1b19;--mut:#6f6a60;--g:#1c1b19;--gl:#ebe5d8;--o:#b0713e;--ol:#f4e5d3;--r:#b3263e;--rl:#f9dbe0;--line:#e6e0d3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171614;--card:#23211e;--ink:#f3efe6;--mut:#a8a195;--g:#eadfc8;--gl:#34312c;--o:#d9a06a;--ol:#3b2d20;--r:#f08a9a;--rl:#4a2530;--line:#38352f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171614;--card:#23211e;--ink:#f3efe6;--mut:#a8a195;--g:#eadfc8;--gl:#34312c;--o:#d9a06a;--ol:#3b2d20;--r:#f08a9a;--rl:#4a2530;--line:#38352f}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Georgia,"Times New Roman",serif}
+body{padding-bottom:70px}
+header{padding:14px 16px 8px}h1{margin:0;font-size:22px;color:var(--g)}header small{color:var(--mut)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px}
+.tabs button.on{color:var(--g);font-weight:bold;box-shadow:inset 0 3px 0 var(--g)}
+main{padding:0 12px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--o);margin:18px 4px 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.card b{font-size:18px}.row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.b{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--gl);color:var(--g)}
+.b.o{background:var(--ol);color:var(--o)}.b.r{background:var(--rl);color:var(--r)}.b.n{background:var(--line);color:var(--mut)}
+.btn{background:var(--g);color:var(--bg);border:0;border-radius:10px;padding:10px 14px;font:inherit}
+.btn.alt{background:var(--line);color:var(--ink)}.btn.del{background:var(--rl);color:var(--r)}
+.add{margin:14px 4px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);padding-left:4px}
+td button{width:100%;min-width:42px;border:0;border-radius:8px;padding:6px 2px;font:inherit;font-size:12px}
+.p-none{background:var(--line);color:var(--mut)}.p-jour{background:var(--g);color:var(--bg)}.p-matin{background:var(--ol);color:var(--o)}.p-aprem{background:var(--ol);color:var(--o)}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--card);width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+label{display:block;margin:10px 0 3px;font-size:14px;color:var(--mut)}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}.chk{display:flex;align-items:center;margin:12px 0;color:var(--ink);font-size:16px}
+.days{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.days label{margin:0;font-size:12px}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.empty{color:var(--mut);padding:20px;text-align:center}
+.cr{display:grid;grid-template-columns:1fr 92px 46px;gap:6px;margin-bottom:6px}.cx{padding:8px}
+.wkb{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}.wkb .btn{padding:8px 18px;font-size:20px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}.day.today{border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
+.dh{width:100%;display:flex;align-items:center;gap:10px;padding:16px 14px;background:none;border:0;font:inherit;font-size:22px;font-weight:bold;color:var(--ink);text-align:left}.dh .b{margin-left:auto;font-weight:normal;font-size:14px}
+.tk{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}.tk.dn .tt{opacity:.45;text-decoration:line-through}
+.ck{width:34px;height:34px;min-width:34px;border-radius:10px;border:2px solid var(--g);background:none;color:var(--g);font:inherit;font-size:20px;line-height:1;padding:0}.tk.dn .ck{background:var(--g);color:var(--bg)}
+.tt{flex:1;font-size:17px}.tt small{display:block;color:var(--mut);margin-top:3px;font-size:14px}
+.mv{display:flex;flex-direction:column;gap:2px}.mv button{border:1px solid var(--line);background:var(--bg);color:var(--g);border-radius:6px;width:34px;height:22px;font-size:11px;padding:0;line-height:1}.mv button:disabled{opacity:.25}
+.who{border:1px solid var(--line);background:var(--gl);color:var(--g);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px}.who.nw{background:none;color:var(--mut)}.ed{border:0;background:none;color:var(--mut);font-size:22px;padding:0 4px}
+.li{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--g);border-radius:12px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit}
+.ln{display:block;font-size:20px;font-weight:bold;margin-bottom:4px}.ld{display:block;font-size:16px;line-height:1.5}.ld b{display:inline-block;width:58px;color:var(--mut);font-weight:normal;font-size:14px}.nt{color:var(--o);font-style:italic;margin-top:4px;font-size:12px!important;line-height:1.35!important}.rm{font-size:11px;color:var(--mut);white-space:normal!important;min-width:140px;text-align:left}
+.c-proprio{border-left-color:#b0713e}.c-poney{border-left-color:#3a3935}.c-shetland{border-left-color:#8fa58a}.c-passage{border-left-color:#b9b2a3}.c-masque{border-left-color:#d6d1c6;opacity:.75}.um{margin:-4px 0 10px}
+.mom{margin:22px 4px 8px;font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.blk{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--g));border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.bt{font-weight:bold;margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:16px}
+.chip b{color:var(--o);font-size:12px;margin-left:5px;font-weight:normal}
+.gq{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.q{background:var(--c,var(--g));color:#fff;border-radius:10px;padding:7px 10px;font-weight:bold;min-width:58px;text-align:center}
+.tbl td,.tbl th{white-space:nowrap;font-size:14px}.tbl tr[data-id]:active{background:var(--gl)}.nm{background:none;border:0;font:inherit;font-weight:bold;color:var(--g);padding:4px 0;text-align:left}
+
+.ct{width:100%;border-collapse:collapse;margin:4px 0}.ct th,.ct td{border:1px solid var(--line);padding:8px 10px;text-align:left;font-size:15px}.ct th{background:var(--gl)}.ct td:first-child{font-weight:bold;white-space:nowrap}.sr .dir{font-size:12px;font-weight:bold;margin-top:2px}.sr tr.out .dir{color:var(--o)}.sr tr.in .dir{color:var(--mut)}.sr td{vertical-align:top}.sr tr.out td:first-child{border-left:4px solid var(--o)}.sr tr.in td:first-child{border-left:4px solid var(--mut)}
+.tr th,.tr td{padding:6px 5px;font-size:13px;vertical-align:top}.tr td.tm{white-space:nowrap;color:var(--o);font-weight:bold}.tr .dc{text-align:center;width:22px;padding:6px 2px}.tr .sm{font-size:11px;color:var(--mut);margin-top:2px}.dt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--o);margin-top:3px}
+.sqg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sq{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;color:var(--ink);font:inherit}.sq .si{font-size:40px;line-height:1}.sq b{font-size:17px;line-height:1.15}.sq small{color:var(--mut);font-size:12.5px}.sq:active{background:var(--gl)}.tel{color:var(--o);font-weight:bold;font-size:17px;text-decoration:none;margin-right:6px}
+.hv{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.card+.card{margin-top:0}.wkly{border-color:var(--o)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<header style="display:flex;align-items:center;gap:12px"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:10px;background:#fff"><div><h1>Les Petits Chevaux</h1><small id="date"></small></div></header>
+<div id="qw" style="padding:0 12px 8px"><input id="q" type="search" placeholder="🔍 Rechercher un cheval…"></div>
+<main id="main"><div class="empty">Chargement…</div></main>
+<nav class="tabs"><button data-t="list" class="on">Chevaux</button><button data-t="tasks">Tâches</button><button data-t="infos">Infos</button><button data-t="more">Plus<span id="bdg" class="b r" style="display:none;margin-left:4px;padding:0 6px"></span></button></nav>
+<div id="ov"></div>
+<script>
+const CATS=[["proprio","Propriétaires – box / pré"],["poney","Poneys de club"],["shetland","Shetlands"],["passage","De passage"],["fullpre","Full pré"]];
+const PKIND={collectif:"Pré collectif club",proprio:"Proprio pré box",individuel:"Pré individuel",fullpre:"Full pré"};
+const PRE={none:"Box",jour:"Pré journée",matin:"Pré matin",aprem:"Pré après-midi"},PK=Object.keys(PRE);
+const DJ=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],DJL=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const FT={sec:"Foin sec",mouille:"Foin mouillé",filet:"Foin sous filet"};
+const PEOPLE=["Laura","Priscilla","Angeline","Chloé","Claire","Tiana","Emma"];
+const DEFDOC={
+colique:`👀 À surveiller (en cas d’aller-retour dans la cour, jeter un œil dans les boxes) :
+• Poney couché à l’heure de la nourriture
+• Paille partout = le poney s’est roulé
+• Poney qui ne mange pas
+• Poney agité et anormal
+
+💉 En cas de potentielle colique :
+• Piqûre de Calmagine : 15 ml pour les shets et B, 20 ml pour C et D
+• Écrire l’heure de la piqûre sur le groupe WhatsApp
+• Faire marcher 20 min toutes les 1 h 30
+• Retour au box avec un panier et un seau d’eau
+
+⏱️ Si pas d’amélioration au bout de 4 heures :
+• 2ème piqûre de Calmagine
+• Prévenir Laura ou Prisci (la même que la 1ère fois)
+• Appeler l’urgence véto : 06 71 62 54 32
+  - heure du dernier repas
+  - s’il a fait un crottin ou non
+  - heure des calmagines
+  - combien de fois il a marché
+  - depuis quand le poney est mal`,
+couvertures:`Température | Couverture
+Au-dessus de 15° | Pas de couverture
+Au-dessus de 10° | Chemises
+Entre 5 et 10° | Moyennes
+En dessous de 5° | Grosses
+En dessous de 0° | Moyennes + grosses + volets fermés
+
+Rappel :
+1. Positionner la couverture bien en avant.
+2. Attacher l’avant de la couverture le plus serré possible.
+3. Croiser et ajuster les sangles sous le ventre.`,
+fermeture:`1. Recouvrir
+2. Nourrir
+3. Remplir la brouette à grain
+4. Fermer la grainterie
+5. Enlever les seaux des boxs
+6. Ramener les seaux dans la grainterie des chevaux qui ont des compléments
+7. Mettre du foin à Deaster et à Itsy pour la nuit
+8. Vérifier que les portes des boxs soient fermées
+9. Vérifier que les chevaux soient ok
+10. Ranger toutes les écuries
+11. Éteindre toutes les lumières
+12. Fermer le portillon à côté de Camila
+13. Fermer les portes de la grotte
+14. Fermer le conteneur et la sellerie
+15. Éteindre le chauffage
+16. Fermer le bureau
+17. Sortir les poubelles
+18. Fermer le portail du parking`};
+const DOCS=[["colique","🚨 Protocole colique"],["couvertures","🧥 Gestion des couvertures"],["fermeture","🔒 Fermeture des écuries"]];
+const NTFY="lespetitschevaux-b7k4q9x2";
+let INFTO="",ME="",ACT=[],HAY=[],INF=[],DOC={},INFD="",FS=null,TC,IC,HCOL,ICOL,DCOL,col=null,loaded=false;
+try{ME=localStorage.getItem("me")||""}catch(e){}
+let H=[],TK=[],TI2={},tab="list",wk=0,openD=null,Q="";
+const $=s=>document.querySelector(s),TI=(new Date().getDay()+6)%7;
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=iso(new Date());
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byName=(a,b)=>a.name.localeCompare(b.name,"fr");
+const dateFr=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+const dd=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+const ago=d=>{const n=dd(TODAY,d);return n===0?"aujourd’hui":n===1?"hier":"il y a "+n+" jours"};
+const fmtT=t=>{const[h,m]=t.split(":");return +h+" h"+(+m?" "+m:"")};
+const CP=h=>h.comps&&h.comps.length?h.comps.map(c=>c.n+" ("+c.m+")").join(", "):(h.comp||"");
+const G=h=>(h.g1!==undefined?h.g1+" / "+h.g2+" / "+h.g3:(h.gran??0))+" L";
+const hayOf=h=>HAY.filter(x=>x.horse===h.id).sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
+const lastHay=h=>{const e=hayOf(h)[0];return e?e.date:(h.lastHay||"")};
+const due=h=>{const l=lastHay(h);return !l||dd(TODAY,l)>=(h.every||2)};
+$("#date").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+$("#q").oninput=e=>{Q=norm(e.target.value.trim());render()};
+function setTab(t){tab=t;const n=["table","proto","act","sorties","trecap","brico","achat","hay","cop","conso","recapm"].includes(t)?"more":t;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===n));render();window.scrollTo(0,0)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function grouped(all){const m=h=>all||norm(h.name).includes(Q);return CATS.map(([k,l])=>[k,l,H.filter(h=>h.cat===k&&!h.gone&&m(h)).sort(byName)]).concat([["masque","🙈 Chevaux masqués (pas dans les écuries)",H.filter(h=>h.gone&&m(h)).sort(byName)]]).filter(g=>g[2].length)}
+/* ---------- phrases claires pour les changements ---------- */
+function describe(a,b){
+ const n=b.name,s=[],lab={foinM:"le matin",foin16:"à 16 h",foin18:"à 18 h"};
+ const gr=h=>h.g1!==undefined?h.g1+" L le matin, "+h.g2+" L à midi et "+h.g3+" L le soir":(h.gran??0)+" L par repas";
+ if(a.name!==b.name)s.push(a.name+" s’appelait comme ça, il s’appelle maintenant "+b.name);
+ if(G(a)!==G(b))s.push("le grain de "+n+" était de "+gr(a)+", il est passé à "+gr(b));
+ for(const k of["foinM","foin16","foin18"])if(!!a[k]!==!!b[k])s.push(b[k]?n+" n’avait pas de foin "+lab[k]+", il en a maintenant":n+" avait du foin "+lab[k]+", il n’en a plus");
+ if((a.foinT||"sec")!==(b.foinT||"sec"))s.push(n+" avait du "+FT[a.foinT||"sec"].toLowerCase()+", il est passé au "+FT[b.foinT||"sec"].toLowerCase());
+ if(CP(a)!==CP(b))s.push(n+" avait comme compléments « "+(CP(a)||"aucun")+" », il a maintenant « "+(CP(b)||"aucun")+" »");
+ if((a.mq||"")!==(b.mq||""))s.push("la quantité de foin mouillé de "+n+" était « "+(a.mq||"aucune")+" », elle est passée à « "+(b.mq||"aucune")+" »");
+ if(a.cat!==b.cat){const L=c=>((CATS.find(x=>x[0]===c)||[])[1]||c);s.push(n+" était dans « "+L(a.cat)+" », il est passé dans « "+L(b.cat)+" »")}
+ if((a.pk||"")!==(b.pk||""))s.push(n+" était en « "+(PKIND[a.pk]||"aucun type de pré")+" », il est passé en « "+(PKIND[b.pk]||"aucun type de pré")+" »");
+ const wa=a.week||[],wb=b.week||[],wd=[];DJL.forEach((d,i)=>{if((wa[i]||"none")!==(wb[i]||"none"))wd.push(d.toLowerCase()+" : "+PRE[wa[i]||"none"]+" → "+PRE[wb[i]||"none"])});
+ if(wd.length)s.push("le planning du pré de "+n+" a changé ("+wd.join(" ; ")+")");
+ if(!!a.gone!==!!b.gone)s.push(b.gone?n+" était dans les écuries, il est parti":n+" n’était pas dans les écuries, il est arrivé");else if((a.arrive||"")!==(b.arrive||""))s.push("l’arrivée de "+n+" était prévue "+(a.arrive?"le "+dateFr(a.arrive):"à une date non précisée")+", elle est maintenant "+(b.arrive?"le "+dateFr(b.arrive):"sans date"));
+ return s.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(". ")+(s.length?".":"")}
+function ensureWho(){return new Promise(res=>{if(ME)return res(ME);const old=$("#ov").innerHTML;$("#ov").innerHTML=`<div class="ov" data-nc="1" style="z-index:9"><div class="sheet"><h2 style="margin-top:0">Qui es-tu ?</h2><div class="chips">${PEOPLE.map(p=>`<button class="chip" data-me="${p}">${p}</button>`).join("")}</div></div></div>`;
+ $("#ov").querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{ME=b.dataset.me;try{localStorage.setItem("me",ME)}catch(e){}$("#ov").innerHTML=old;res(ME)})})}
+const waLink=t=>"https://wa.me/?text="+encodeURIComponent("🐴 Écurie : "+t);
+function waToast(t){const d=document.createElement("div");d.style.cssText="position:fixed;left:10px;right:10px;bottom:84px;z-index:30;background:var(--g);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px;box-shadow:0 4px 16px #0005";
+ d.innerHTML='<div style="margin-bottom:8px">✓ Enregistré. Prévenir l’équipe ?</div><a href="'+waLink(t)+'" target="_blank" style="display:inline-block;background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:bold;text-decoration:none">📲 Envoyer sur WhatsApp</a> <button style="background:none;border:0;color:inherit;font-size:15px;margin-left:8px;text-decoration:underline">Non merci</button>';
+ d.querySelector("button").onclick=()=>d.remove();d.querySelector("a").onclick=()=>setTimeout(()=>d.remove(),400);document.body.appendChild(d);setTimeout(()=>d.remove(),15000)}
+async function ntfyPost(title,msg,prio,tag){
+ const u="https://ntfy.sh/"+NTFY+"?title="+encodeURIComponent(title)+"&priority="+(prio||3)+"&tags="+encodeURIComponent(tag||"horse");
+ try{const r=await fetch(u,{method:"POST",body:msg});return{ok:r.ok,status:r.status}}
+ catch(e){try{await fetch(u,{method:"POST",body:msg,mode:"no-cors"});return{ok:true,status:0,opaque:true}}catch(x){return{ok:false,status:-1}}}}
+async function logAct(horse,txt,who,note){if(!txt||!FS)return;try{const w=who||await ensureWho();await FS.collection("activity").add({t:Date.now(),who:w,h:horse,txt});
+ ntfyPost((note?"📝 Note pour ":"🐴 Écurie : ")+horse,w+" : "+txt,note?4:3,note?"memo":"horse");waToast(horse+" : "+txt)}catch(e){}}
+const seenT=()=>{try{return +localStorage.getItem("seen")||0}catch(e){return 0}};
+function badge(){const n=ACT.filter(a=>a.t>seenT()&&a.who!==ME).length,b=$("#bdg");if(b){b.textContent=n;b.style.display=n&&tab!=="act"?"":"none"}}
+function toast(a){const d=document.createElement("div");d.style.cssText="position:fixed;top:10px;left:10px;right:10px;z-index:20;background:var(--g);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 4px 14px #0004";d.innerHTML="<b>"+esc(a.h)+"</b><br>"+esc(a.who)+" : "+esc(a.txt);document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+/* ---------- chevaux ---------- */
+function list(){
+ return grouped().map(([k,l,a])=>`<h2>${l} (${a.length})</h2>`+a.map(h=>{
+  const g=h.g1!==undefined?h.g1+" / "+h.g2+" / "+h.g3+" L":(h.gran?h.gran+" L":"–");
+  const f=[h.foinM?"matin":"",h.foin16?"16 h":"",h.foin18?"18 h":""].filter(Boolean).join(" + ");
+  const p=(h.week||[])[TI]||"none";
+  return `<button class="li c-${k}" data-id="${esc(h.id)}"><span class="ln">${esc(h.name)}</span><span class="ld"><b>Grain</b>${g}</span><span class="ld"><b>Foin</b>${f?f+" ("+FT[h.foinT||"sec"].replace("Foin ","")+")":"aucun"}</span><span class="ld"><b>Pré</b>${PRE[p]}${h.pk?" · "+PKIND[h.pk]:""}</span>${CP(h)?`<span class="ld"><b>Compl.</b>${esc(CP(h))}</span>`:""}${h.note?`<span class="ld nt">${esc(h.note)}</span>`:""}${h.cat==="passage"&&h.arrive?`<span class="ld nt">${h.gone?"Dernière arrivée":"Arrivé"} le ${esc(dateFr(h.arrive))}</span>`:""}</button>${h.gone?`<div class="um"><button class="btn alt" data-unmask="${esc(h.id)}">👋 Démasquer : il est arrivé</button></div>`:""}`}).join("")).join("")+`<button class="btn add" id="add">+ Ajouter un cheval</button>`;
+}
+function table(){
+ return `<button class="btn alt" data-go="recapm">‹ Récap</button><h2>Récap : tous les chevaux (touche une ligne pour modifier)</h2><div class="scroll"><table class="tbl"><tr><th>Cheval</th><th>Type de pré</th><th>Granulés matin / midi / soir</th><th>Compléments</th>${DJ.map(d=>`<th>${d}</th>`).join("")}<th>Foin matin</th><th>Foin 16 h</th><th>Foin 18 h</th><th>Type de foin</th><th>Dernier foin</th><th>Remarques</th></tr>`
+ +grouped().map(([k,l,a])=>`<tr><th colspan="17" style="color:var(--o);text-align:left">${l} (${a.length})</th></tr>`+a.map(h=>`<tr data-id="${esc(h.id)}"><td><button class="nm" data-id="${esc(h.id)}">${esc(h.name)}</button></td><td>${esc(PKIND[h.pk]||"–")}</td><td>${G(h)}</td><td>${CP(h)?esc(CP(h)):"–"}</td>${DJ.map((d,i)=>{const v=(h.week||[])[i]||"none";return `<td><span class="b ${v==="none"?"n":v==="jour"?"":"o"}">${v==="none"?"Box":v==="jour"?"Jour":v==="matin"?"Matin":"Aprem"}</span></td>`}).join("")}<td>${h.foinM?"✓":"–"}</td><td>${h.foin16?"✓":"–"}</td><td>${h.foin18?"✓":"–"}</td><td>${FT[h.foinT||"sec"].replace("Foin ","")}</td><td>${h.cat==="fullpre"?(lastHay(h)?esc(dateFr(lastHay(h))):"jamais"):"–"}</td><td class="rm">${esc(h.note||"–")}</td></tr>`).join("")).join("")+`</table></div>`;
+}
+/* ---------- tâches ---------- */
+function autoTxt(t,i){
+ const ids=t.horses||[],HH=H.filter(h=>!h.gone);
+ if(ids.length)return ids.map(id=>(HH.find(h=>h.id===id)||{}).name).filter(Boolean).sort((x,y)=>x.localeCompare(y,"fr")).join(", ");
+ if(!t.auto)return t.sub||"";
+ const pre=h=>(h.week||[])[i]||"none",NF=HH.filter(h=>h.cat!=="fullpre");
+ const nm=a=>a.slice().sort(byName).map(h=>h.name).join(", "),out=a=>a.length?nm(a):null,by=a=>a.slice().sort(byName);
+ const cps=(h,m)=>(h.comps||[]).filter(c=>c.m===m).map(c=>c.n);
+ const am=h=>pre(h)==="jour"||pre(h)==="matin",inn=h=>pre(h)==="jour"||pre(h)==="aprem";
+ switch(t.auto){
+  case"compsM":case"compsS":{const m=t.auto==="compsM"?"matin":"soir",a=by(HH.filter(h=>cps(h,m).length));return a.length?a.map(h=>h.name+" : "+cps(h,m).join(", ")).join(" · "):null}
+  case"foinMs":return out(HH.filter(h=>h.foinM&&h.foinT!=="mouille"));
+  case"foinMm":{const a=by(HH.filter(h=>h.foinM&&h.foinT==="mouille"));return a.length?a.map(h=>h.name+(h.mq?" : "+h.mq:"")).join(" · "):null}
+  case"mouille":{const a=by(HH.filter(h=>h.foinT==="mouille"));return a.length?a.map(h=>h.name+(h.mq?" : "+h.mq:"")).join(" · "):null}
+  case"foin18":{const a=by(HH.filter(h=>h.foin18));return a.length?a.map(h=>h.name+(h.foinT==="mouille"?" (mouillé)":" (sec)")).join(", "):null}
+  case"hayDue":{const l=lastPlace("fullpre");return !l||dd(TODAY,l)>=2?"Full pré"+(l?" (dernier foin "+ago(l)+")":" (aucun foin noté)"):null}
+  case"outCollectif":return out(NF.filter(h=>h.pk==="collectif"&&am(h)&&!h.foinM));
+  case"outInd":return out(NF.filter(h=>h.pk==="individuel"&&am(h)&&!h.foinM));
+  case"outProp":return out(NF.filter(h=>h.cat==="proprio"&&h.pk!=="individuel"&&am(h)&&!h.foinM));
+  case"outMidi":return out(NF.filter(h=>pre(h)!=="none"&&h.foinM));
+  case"inPoney":return out(NF.filter(h=>h.cat==="poney"&&am(h)&&!h.foinM));
+  case"inAll":return out(NF.filter(h=>inn(h)));
+  case"curer":return out(NF.filter(h=>h.cat==="proprio"));
+  case"withComps":return out(HH.filter(h=>(h.comps||[]).length));
+ }
+ return "";
+}
+const dayItems=(i,ds)=>TK.filter(t=>!t.weekly&&(t.date?t.date===ds:(t.days||[]).includes(i))).sort((x,y)=>(x.time||"99:99").localeCompare(y.time||"99:99")||(x.order||0)-(y.order||0)||x.title.localeCompare(y.title,"fr")).map(t=>({t,x:autoTxt(t,i)})).filter(r=>r.x!==null);
+function rowHTML(t,x,ds){
+ const k=t.id+"_"+ds,s=TI2[k]||{},w=s.who!==undefined?s.who:(t.who||"");
+ return `<div class="tk${s.done?" dn":""}"><button class="ck" data-ck="${esc(k)}" data-tk="${esc(t.id)}" data-ds="${ds}">${s.done?"✓":""}</button><div class="tt"><div>${t.time?`<b style="color:var(--o)">${fmtT(t.time)}</b> · `:""}${esc(t.title)}</div>${x?`<small>${esc(x)}</small>`:""}</div><button class="who${w?"":" nw"}" data-wo="${esc(k)}" data-tk="${esc(t.id)}" data-ds="${ds}">${w?esc(w):"Attribuer"}</button><button class="ed" data-et="${esc(t.id)}">⋯</button></div>`}
+function tview(){
+ const b=new Date();b.setDate(b.getDate()-TI+wk*7);const wds="W"+iso(b);
+ let o=`<div class="wkb"><button class="btn alt" data-wk="-1">‹</button><b>Semaine du ${b.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</b><button class="btn alt" data-wk="1">›</button></div>`;
+ const wt=TK.filter(t=>t.weekly).sort((x,y)=>(x.order||0)-(y.order||0)||x.title.localeCompare(y.title,"fr")),wd=wt.filter(t=>(TI2[t.id+"_"+wds]||{}).done).length;
+ o+=`<div class="day wkly"><div class="dh" style="font-size:19px">🗓️ À faire une fois dans la semaine<span class="b${wd===wt.length&&wt.length?"":" n"}">${wd}/${wt.length}</span></div>${wt.map(t=>rowHTML(t,autoTxt(t,0)||"",wds)).join("")}<div style="padding:10px 14px"><button class="btn alt" style="width:100%" data-nw="1">+ Ajouter à cet encart</button></div></div>`;
+ const cur=openD??(wk===0?TI:-1);
+ for(let i=0;i<7;i++){
+  const d=new Date(b);d.setDate(b.getDate()+i);const ds=iso(d),it=dayItems(i,ds),nd=it.filter(r=>(TI2[r.t.id+"_"+ds]||{}).done).length;
+  o+=`<div class="day${ds===TODAY?" today":""}"><button class="dh" data-od="${i}">${DJL[i]} ${d.getDate()}<span class="b${nd===it.length&&it.length?"":" n"}">${nd}/${it.length}</span></button>`;
+  if(cur===i)o+=it.map(r=>rowHTML(r.t,r.x,ds)).join("")+`<div style="padding:10px 14px"><button class="btn alt" style="width:100%" data-nt="${ds}">+ Ajouter une tâche</button></div>`;
+  o+=`</div>`;
+ }
+ return o;
+}
+function pick(k,tk,ds){
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">Attribuer à</h2><div class="chips">${PEOPLE.map(p=>`<button class="chip" data-pick="${p}" data-k="${esc(k)}" data-tk="${esc(tk)}" data-ds="${ds}">${p}</button>`).join("")}<button class="chip" data-pick="" data-k="${esc(k)}" data-tk="${esc(tk)}" data-ds="${ds}">Personne</button></div></div></div>`;
+}
+function tedit(t,ds,weekly){
+ const n=!t;t=t||{title:"",who:"",days:[],date:ds||TODAY,order:100,weekly:!!weekly};
+ const rep=t.weekly?"weekly":(!n&&!t.date?"week":"once");
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">${n?"Nouvelle tâche":"Modifier la tâche"}</h2>
+ <label>Tâche</label><input id="t-title" value="${esc(t.title)}">
+ <label>Heure (la tâche se place toute seule au bon endroit)</label><input id="t-time" type="time" value="${esc(t.time||"")}">
+ <label>Attribuée à (par défaut)</label><select id="t-who"><option value="">Personne</option>${PEOPLE.concat(PEOPLE.includes(t.who)||!t.who?[]:[t.who]).map(p=>`<option${p===t.who?" selected":""}>${esc(p)}</option>`).join("")}</select>
+ <label>Chevaux concernés (facultatif)${t.auto?" – cette tâche choisit déjà les chevaux toute seule. Coche des chevaux pour imposer ta propre liste.":""}</label><div style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">${grouped(1).map(([k,l,a])=>`<div style="font-size:13px;color:var(--o);margin:6px 0 2px">${l}</div><div class="chips">${a.map(h=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:15px"><input type="checkbox" class="t-h" value="${esc(h.id)}"${(t.horses||[]).includes(h.id)?" checked":""} style="margin:0">${esc(h.name)}</label>`).join("")}</div>`).join("")}</div>
+ <label>Répétition</label><select id="t-rep"><option value="once"${rep==="once"?" selected":""}>Une seule fois (à une date)</option><option value="week"${rep==="week"?" selected":""}>Chaque semaine, les jours cochés</option><option value="weekly"${rep==="weekly"?" selected":""}>Une fois dans la semaine (n’importe quel jour)</option></select>
+ <div id="t-once"><label>Date</label><input id="t-date" type="date" value="${esc(t.date||TODAY)}"></div>
+ <div id="t-wk" class="days" style="grid-template-columns:repeat(4,1fr)">${DJ.map((d,i)=>`<label class="chk" style="margin:6px 0"><input type="checkbox" class="t-d" value="${i}"${(t.days||[]).includes(i)?" checked":""}>${d}</label>`).join("")}</div>
+ <div class="acts"><button class="btn" id="t-ok">Enregistrer</button><button class="btn alt" id="t-no">Annuler</button>${n?"":'<button class="btn del" id="t-del">Supprimer</button>'}</div></div></div>`;
+ const sync=()=>{const v=$("#t-rep").value;$("#t-once").style.display=v==="once"?"":"none";$("#t-wk").style.display=v==="week"?"":"none"};
+ $("#t-rep").onchange=sync;sync();$("#t-no").onclick=()=>$("#ov").innerHTML="";
+ $("#t-ok").onclick=async()=>{const ti=$("#t-title").value.trim();if(!ti){$("#t-title").focus();return}
+  const v=$("#t-rep").value,o={title:ti,time:$("#t-time").value,who:$("#t-who").value,order:t.order||100,weekly:v==="weekly",date:v==="once"?$("#t-date").value:"",days:v==="week"?[...document.querySelectorAll(".t-d")].filter(c=>c.checked).map(c=>+c.value):[],horses:[...document.querySelectorAll(".t-h")].filter(c=>c.checked).map(c=>c.value)};
+  if(t.auto)o.auto=t.auto;
+  try{await TC.doc(n?"t"+Date.now():t.id).set(o);$("#ov").innerHTML=""}catch(x){$("#t-ok").textContent="Échec, réessaie"}};
+ const dl=$("#t-del");if(dl)dl.onclick=async()=>{if(dl.dataset.s!=="1"){dl.dataset.s="1";dl.textContent="Confirmer la suppression";return}try{await TC.doc(t.id).delete();$("#ov").innerHTML=""}catch(x){}};
+}
+/* ---------- foin full pré ---------- */
+const PLACES=[["fullpre","Full pré"],["stab","Stabulation"]];
+function placeRows(pl){const g={};HAY.forEach(x=>{const q=x.place||(x.horse?"fullpre":"");if(q!==pl)return;(g[x.date]=g[x.date]||{date:x.date,who:{},ids:[]});if(x.who)g[x.date].who[x.who]=1;g[x.date].ids.push(x.id)});return Object.values(g).sort((a,b)=>b.date.localeCompare(a.date))}
+function lastPlace(pl){const r=placeRows(pl)[0];if(r)return r.date;return pl==="fullpre"?H.filter(h=>h.cat==="fullpre"&&h.lastHay).map(h=>h.lastHay).sort().pop()||"":""}
+function hview(){
+ const J=n=>n+" jour"+(n>1?"s":"");
+ let o=`<button class="btn alt" data-go="conso">‹ Consommation</button><h2>🌾 Foin</h2><button class="btn" style="width:100%;margin-bottom:12px" data-hayadd="x">+ Foin remis</button>`;
+ PLACES.forEach(([pl,label])=>{
+  const rows=placeRows(pl),l=lastPlace(pl),gp=rows.map((r,i)=>i<rows.length-1?dd(r.date,rows[i+1].date):null),k=gp.filter(x=>x!==null),avg=k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length*10)/10:null;
+  const late=pl==="fullpre"&&(!l||dd(TODAY,l)>=2);
+  o+=`<div class="card"><b style="font-size:18px">${label}</b> ${pl==="fullpre"?(late?'<span class="b r">Foin à mettre</span>':'<span class="b">OK</span>'):""}
+  <div style="margin:6px 0 10px;font-size:15px">${l?`Dernier foin : <b>${esc(dateFr(l))}</b> (${ago(l)})`:"Aucun foin noté pour l’instant."}${avg!==null?`<div style="color:var(--mut);font-size:14px">En moyenne tous les ${avg} jours</div>`:""}</div>
+  ${rows.length?`<table class="ct"><tr><th>Date</th><th>Jours depuis le dernier round</th><th></th></tr>`+rows.map((r,i)=>`<tr><td>${esc(dateFr(r.date))}<div style="font-weight:normal;color:var(--mut);font-size:12px">${esc(Object.keys(r.who).join(", "))}</div></td><td>${gp[i]!==null?"<b>"+J(gp[i])+"</b>":'<span style="color:var(--mut)">premier noté</span>'}</td><td><button class="ed" data-haydel="${esc(r.ids.join(","))}">✕</button></td></tr>`).join("")+`</table>`:""}
+  <div class="acts"><button class="btn alt" data-hayadd="${pl}">+ Foin remis : ${label}</button></div></div>`});
+ return o;
+}
+function haySheet(pre){
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">Foin remis</h2><label>Où ?</label><div class="chips">${PLACES.map(([pl,l])=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" class="hy-h" value="${pl}"${pl===pre?" checked":""} style="margin:0">${l}</label>`).join("")}</div>
+ <label>Date</label><input id="hy-d" type="date" value="${TODAY}"><label>Mis par</label><select id="hy-w">${PEOPLE.map(p=>`<option${p===ME?" selected":""}>${p}</option>`).join("")}</select>
+ <div class="acts"><button class="btn" id="hy-ok">Enregistrer</button><button class="btn alt" id="hy-no">Annuler</button></div></div></div>`;
+ $("#hy-no").onclick=()=>$("#ov").innerHTML="";
+ $("#hy-ok").onclick=async()=>{const ps=[...document.querySelectorAll(".hy-h")].filter(c=>c.checked).map(c=>c.value),date=$("#hy-d").value||TODAY,who=$("#hy-w").value;if(!ps.length){$("#hy-ok").textContent="Coche un lieu";return}
+  const prev=Object.fromEntries(ps.map(pl=>[pl,lastPlace(pl)]));try{await Promise.all(ps.map(pl=>HCOL.add({place:pl,date,who,t:Date.now()})));$("#ov").innerHTML="";
+   const txt=ps.map(pl=>{const nm=pl==="stab"?"à la stabulation":"au full pré",pv=prev[pl];return pv?"le foin "+nm+" avait été mis le "+dateFr(pv)+", il a été remis le "+dateFr(date)+" ("+dd(date,pv)+" jour"+(dd(date,pv)>1?"s":"")+" après)":"premier foin noté "+nm+" le "+dateFr(date)}).join(". ");logAct("Foin",txt.charAt(0).toUpperCase()+txt.slice(1)+".",who)}catch(e){$("#hy-ok").textContent="Échec, réessaie"}};
+}
+/* ---------- infos en vrac, protocoles, activité ---------- */
+function iview(){
+ return `<h2>Infos en vrac</h2><div class="card"><textarea id="inf-t" rows="3" placeholder="Écris une info rapide…">${esc(INFD)}</textarea><label>Pour qui ?</label><select id="inf-to"><option value="">Tout le monde</option>${PEOPLE.map(p=>`<option${p===INFTO?" selected":""}>${p}</option>`).join("")}</select><button class="btn" style="margin-top:8px" data-infoadd="1">Ajouter</button></div>`
+ +(INF.length?INF.slice().sort((a,b)=>b.t-a.t).map(i=>`<div class="card"><div style="margin-bottom:6px"><span class="b${i.to?(i.to===ME?" r":""):" n"}">${i.to?"Pour "+esc(i.to):"Pour tout le monde"}</span></div><div style="white-space:pre-wrap">${esc(i.txt)}</div><div style="color:var(--mut);font-size:12px;margin-top:6px">${esc(i.who||"")} · ${new Date(i.t).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} <button class="ed" style="float:right;font-size:16px" data-infodel="${esc(i.id)}">✕</button></div></div>`).join(""):'<div class="empty">Aucune info pour l’instant.</div>');
+}
+let SD=Math.min(new Date().getDay()+6,13)%7;
+const SORT=[["m-945a","out","Pré collectif du club"],["m-945b","out","Pré individuel"],["m-945d","out","Chevaux de propriétaires"],["midi-out","out","Chevaux qui ont du foin le matin"],["midi-poneys","in","Poneys de club"],["midi-rentrer","in","Cadouna"],["m-15a","in","Tous les chevaux restants"]];
+function sview(){
+ let o=`<button class="btn alt" data-go="recapm">‹ Récap</button><h2>Sorties et retours au box</h2><div class="chips" style="margin-bottom:12px">${DJ.map((d,i)=>`<button class="chip" data-sd="${i}" style="${i===SD?"background:var(--g);color:var(--bg)":""}">${d}</button>`).join("")}</div>`;
+ const mo=new Date();mo.setDate(mo.getDate()-TI);const dd0=new Date(mo);dd0.setDate(mo.getDate()+SD);
+ const LAB=Object.fromEntries(SORT.map(x=>[x[0],x]));
+ const r=dayItems(SD,iso(dd0)).map(({t,x})=>{const f=LAB[t.id],ti=(t.title||"").trim(),k=f?f[1]:/^(rentre|ramen)/i.test(ti)?"in":/^sort/i.test(ti)?"out":null;return k?{time:t.time||"",k,lot:f?f[2]:ti,x:x||"–"}:null}).filter(Boolean).sort((a,b)=>a.time.localeCompare(b.time));
+ if(!r.length)return o+`<div class="card">🏠 Ce jour-là, tous les chevaux restent au box.</div>`;
+ return o+`<table class="ct sr"><tr><th>Heure</th><th>Lot</th><th>Chevaux</th></tr>`+r.map(a=>`<tr class="${a.k}"><td>${a.time?fmtT(a.time):""}<div class="dir">${a.k==="out"?"↗ Sortir":"↙ Rentrer"}</div></td><td>${esc(a.lot)}</td><td style="font-weight:normal">${esc(a.x)}</td></tr>`).join("")+`</table><div style="color:var(--mut);font-size:13px;margin-top:8px">Les horaires viennent des tâches : si tu changes l’heure d’une tâche, ce tableau se met à jour.</div>`;
+}
+function rview(){
+ const act=t=>t.days&&t.days.length,tk=TK.filter(t=>!t.weekly&&!t.date&&act(t)).sort((x,y)=>(x.time||"99:99").localeCompare(y.time||"99:99")||(x.order||0)-(y.order||0)||x.title.localeCompare(y.title,"fr"));
+ let o=`<button class="btn alt" data-go="recapm">‹ Récap</button><h2>Récap des tâches</h2><div style="color:var(--mut);font-size:13px;margin-bottom:8px">${tk.length} tâches · le tableau suit les tâches que tu ajoutes ou modifies.</div>`;
+ o+=`<table class="ct tr"><tr><th>Heure</th><th>Tâche</th>${DJ.map(d=>`<th class="dc">${d[0]}</th>`).join("")}</tr>`+tk.map(t=>{const i=t.days[0],x=autoTxt(t,i);return `<tr><td class="tm">${t.time?fmtT(t.time):"–"}</td><td style="font-weight:normal">${esc(t.title)}${x&&t.horses?`<div class="sm">${esc(x)}</div>`:""}${t.who?`<div class="sm">👤 ${esc(t.who)}</div>`:""}</td>${[0,1,2,3,4,5,6].map(d=>`<td class="dc">${t.days.includes(d)?"<span class=\"dt\"></span>":""}</td>`).join("")}</tr>`}).join("")+`</table>`;
+ const wk=TK.filter(t=>t.weekly),dt=TK.filter(t=>t.date&&!t.weekly);
+ if(wk.length)o+=`<h2>Une fois par semaine</h2><div class="card">${wk.map(t=>`<div class="hv"><span>${esc(t.title)}</span><span class="b n">${esc(t.who||"à attribuer")}</span></div>`).join("")}</div>`;
+ if(dt.length)o+=`<h2>Tâches ponctuelles</h2><div class="card">${dt.sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<div class="hv"><span>${esc(t.title)}</span><span class="b n">${esc(dateFr(t.date))}</span></div>`).join("")}</div>`;
+ return o;
+}
+let LST=[],LD={brico:"",achat:""},LCOL;
+function lview(k,title,ph){
+ const it=LST.filter(x=>x.k===k).sort((a,b)=>(a.done-b.done)||(b.t-a.t)),nd=it.filter(x=>x.done).length;
+ return `<button class="btn alt" data-go="more">‹ Plus</button><h2>${title}</h2><div class="card"><input id="ls-t" placeholder="${ph}" value="${esc(LD[k])}"><button class="btn" style="margin-top:8px;width:100%" data-ladd="${k}">Ajouter à la liste</button></div>`
+ +(it.length?`<div class="day">`+it.map(x=>`<div class="tk${x.done?" dn":""}"><button class="ck" data-ltg="${esc(x.id)}">${x.done?"✓":""}</button><div class="tt"><div>${esc(x.txt)}</div><small>${esc(x.who||"")} · ${new Date(x.t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</small></div><button class="ed" data-ldel="${esc(x.id)}">✕</button></div>`).join("")+`</div>`+(nd?`<button class="btn alt" style="width:100%;margin-top:10px" data-lclr="${k}">Vider les ${nd} éléments cochés</button>`:""):'<div class="empty">La liste est vide.</div>');
+}
+let WA="";
+function docBody(txt){
+ const L=(txt||"").split("\n"),o=[];let rows=[];
+ const flush=()=>{if(rows.length){o.push('<table class="ct">'+rows.map((r,k)=>`<tr>${r.map(c=>k===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")+"</table>");rows=[]}};
+ L.forEach(l=>{if(l.includes("|"))rows.push(l.split("|").map(x=>x.trim()));else{flush();o.push(l?`<div>${esc(l)}</div>`:"<br>")}});flush();return o.join("")}
+function pview(){
+ return `<button class="btn alt" data-go="more">‹ Plus</button><h2>Protocoles</h2>`+DOCS.map(([id,title])=>{const d={...(DOC[id]||{})};if(d.txt==null)d.txt=DEFDOC[id];
+  return `<div class="card"><b>${title}</b><div style="margin-top:8px;font-size:15px">${d.txt?docBody(d.txt):'<span style="color:var(--mut)">Rien d’écrit pour l’instant. Touche « Modifier » pour écrire le protocole.</span>'}</div>${d.t?`<div style="color:var(--mut);font-size:12px;margin-top:6px">Modifié par ${esc(d.who||"?")} le ${new Date(d.t).toLocaleDateString("fr-FR")}</div>`:""}<div class="acts">${id==="colique"?'<button class="btn" data-wa="1">💬 Envoyer l’heure de la piqûre sur WhatsApp</button>':""}<button class="btn alt" data-doc="${id}">Modifier</button></div></div>`}).join("")+urgHTML();
+}
+function docEdit(id){
+ const title=(DOCS.find(d=>d[0]===id)||[])[1],d={...(DOC[id]||{})};if(d.txt==null)d.txt=DEFDOC[id];
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">${title}</h2><textarea id="dc-t" rows="14">${esc(d.txt||"")}</textarea><div class="acts"><button class="btn" id="dc-ok">Enregistrer</button><button class="btn alt" id="dc-no">Annuler</button></div></div></div>`;
+ $("#dc-no").onclick=()=>$("#ov").innerHTML="";
+ $("#dc-ok").onclick=async()=>{try{const w=await ensureWho();await DCOL.doc(id).set({txt:$("#dc-t").value,who:w,t:Date.now()});$("#ov").innerHTML=""}catch(e){$("#dc-ok").textContent="Échec, réessaie"}};
+}
+function aview(){
+ return `<button class="btn alt" data-go="more">‹ Plus</button><h2>Activité et notifications</h2>
+ <div class="card" style="font-size:15px"><b>🔔 Recevoir les notifications, même application fermée</b><ol style="padding-left:20px;margin:8px 0">
+ <li>Installe l’application gratuite <b>ntfy</b> (App Store ou Google Play) et <b>autorise les notifications</b> quand elle le demande.</li><li>Ouvre-la, touche <b>+</b> puis « S’abonner à un sujet ».</li>
+ <li>Écris ce nom de sujet : <b>${NTFY}</b></li><li>Laisse le serveur par défaut (ntfy.sh) et autorise les notifications.</li></ol>
+ <div style="margin:10px 0"><a class="btn" style="display:inline-block;text-decoration:none" href="ntfy://ntfy.sh/${NTFY}">📲 Ouvrir directement dans ntfy</a></div>
+ <button class="btn" style="width:100%;margin:4px 0 8px" data-ntest="1">🔔 Envoyer une notification de test</button><div id="nt-res" style="font-size:14px;color:var(--mut);margin-bottom:8px"></div>
+ Ensuite, à chaque changement sur un cheval ou du foin mis, une phrase claire arrive sur le téléphone. <button class="btn alt" style="padding:4px 10px;font-size:13px" data-copy="${NTFY}">Copier le nom du sujet</button></div>
+ <div class="card" style="font-size:14px">Tu es : <b>${esc(ME||"non choisi")}</b> <button class="btn alt" style="padding:4px 10px;font-size:13px" data-chme="1">changer</button></div>
+ <div style="font-size:12px;color:var(--mut);margin-bottom:8px">Version de l’application : <b>9 déc. 20 h 40</b> (envoi des notifications corrigé)</div>
+ <h2>Dernières modifications</h2>`+(ACT.length?ACT.map(a=>`<div class="card"><b>${esc(a.h)}</b> <span class="b n">${esc(a.who)}</span> <span style="float:right;color:var(--mut);font-size:12px">${new Date(a.t).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})}</span><div style="font-size:14px;margin-top:4px">${esc(a.txt)}</div><a href="${waLink(a.h+" : "+a.txt)}" target="_blank" style="font-size:13px;color:var(--o)">📲 Partager sur WhatsApp</a></div>`).join(""):'<div class="empty">Aucune modification pour l’instant.</div>');
+}
+function mview(){
+ const sq=(go,ic,t,sub)=>`<button class="sq" data-go="${go}"><span class="si">${ic}</span><b>${t}</b><small>${sub}</small></button>`;
+ return `<h2>Plus</h2><div class="sqg">`
+ +sq("recapm","📊","Récap","Chevaux, sorties, tâches")
+ +sq("brico","🔧","Bricolage pour Ricardo","Travaux à faire")
+ +sq("achat","🛒","À acheter","Liste de courses")
+ +sq("conso","🌾","Suivi consommation","Foin et copeaux")
+ +sq("proto","📘","Protocoles","Et numéros d’urgence")
+ +sq("act","🔔","Notifications","Et dernières modifications")
+ +`</div>`;
+}
+function recapm(){
+ const c=(go,t,sub)=>`<button class="card" data-go="${go}"><b>${t}</b><div style="color:var(--mut);font-size:14px">${sub}</div></button>`;
+ return `<button class="btn alt" data-go="more">‹ Plus</button><h2>📊 Récap</h2>`+c("table","Récap général","Tous les chevaux et leurs besoins")+c("sorties","Sorties et retours au box","Quels chevaux sortent ou rentrent, et à quelle heure")+c("trecap","Récap des tâches","Toutes les tâches de la semaine");
+}
+function consoV(){
+ const c=(go,t,sub)=>`<button class="card" data-go="${go}"><b>${t}</b><div style="color:var(--mut);font-size:14px">${sub}</div></button>`;
+ return `<button class="btn alt" data-go="more">‹ Plus</button><h2>🌾 Suivi consommation</h2>`+c("hay","🌾 Foin","Full pré et stabulation : dates et jours entre deux rounds")+c("cop","🪵 Copeaux","Ballots mis pour Deaster et Éclair");
+}
+const COPH=[["deaster","Deaster"],["eclair","Éclair"]];
+let COP=[],COPN=1,COL_,URG=[],URD={n:"",t:""},UCOL;
+function copRows(h){return COP.filter(x=>x.horse===h).sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0))}
+function cview(){
+ const J=n=>n+" jour"+(n>1?"s":"");
+ let o=`<button class="btn alt" data-go="conso">‹ Consommation</button><h2>🪵 Copeaux</h2><button class="btn" style="width:100%;margin-bottom:12px" data-copadd="x">+ Copeaux mis</button>`;
+ COPH.forEach(([id,name])=>{
+  const r=copRows(id),gp=r.map((x,i)=>i<r.length-1?dd(x.date,r[i+1].date):null),k=gp.filter(x=>x!==null),avg=k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length*10)/10:null,tot=r.filter(x=>dd(TODAY,x.date)<30).reduce((a,x)=>a+(+x.n||0),0);
+  o+=`<div class="card"><b style="font-size:18px">${name}</b><div style="margin:6px 0 10px;font-size:15px">${r.length?`Dernier ajout : <b>${esc(dateFr(r[0].date))}</b> (${ago(r[0].date)}) · ${r[0].n} ballot${r[0].n>1?"s":""}`:"Aucun copeau noté pour l’instant."}${avg!==null?`<div style="color:var(--mut);font-size:14px">En moyenne tous les ${avg} jours</div>`:""}${r.length?`<div style="color:var(--mut);font-size:14px">${tot} ballot${tot>1?"s":""} sur les 30 derniers jours</div>`:""}</div>
+  ${r.length?`<table class="ct"><tr><th>Date</th><th>Ballots</th><th>Jours depuis le dernier ajout</th><th></th></tr>`+r.map((x,i)=>`<tr><td>${esc(dateFr(x.date))}<div style="font-weight:normal;color:var(--mut);font-size:12px">${esc(x.who||"")}</div></td><td><b>${x.n}</b></td><td>${gp[i]!==null?"<b>"+J(gp[i])+"</b>":'<span style="color:var(--mut)">premier noté</span>'}</td><td><button class="ed" data-copdel="${esc(x.id)}">✕</button></td></tr>`).join("")+`</table>`:""}
+  <div class="acts"><button class="btn alt" data-copadd="${id}">+ Copeaux pour ${name}</button></div></div>`});
+ return o;
+}
+function copSheet(pre){
+ COPN=1;
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><h2 style="margin-top:0">Copeaux mis</h2><label>Pour qui ?</label><div class="chips">${COPH.map(([id,n])=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" class="cp-h" value="${id}"${id===pre?" checked":""} style="margin:0">${n}</label>`).join("")}</div>
+ <label>Combien de ballots ?</label><div class="chips">${[1,2,3,4].map(n=>`<button type="button" class="chip cp-n" data-n="${n}" style="${n===1?"background:var(--g);color:var(--bg)":""}">${n}</button>`).join("")}</div>
+ <label>Date</label><input id="cp-d" type="date" value="${TODAY}"><label>Mis par</label><select id="cp-w">${PEOPLE.map(p=>`<option${p===ME?" selected":""}>${p}</option>`).join("")}</select>
+ <div class="acts"><button class="btn" id="cp-ok">Enregistrer</button><button class="btn alt" id="cp-no">Annuler</button></div></div></div>`;
+ $("#cp-no").onclick=()=>$("#ov").innerHTML="";
+ document.querySelectorAll(".cp-n").forEach(b=>b.onclick=()=>{COPN=+b.dataset.n;document.querySelectorAll(".cp-n").forEach(x=>{const on=x===b;x.style.background=on?"var(--g)":"";x.style.color=on?"var(--bg)":""})});
+ $("#cp-ok").onclick=async()=>{const hs=[...document.querySelectorAll(".cp-h")].filter(c=>c.checked).map(c=>c.value),date=$("#cp-d").value||TODAY,who=$("#cp-w").value;if(!hs.length){$("#cp-ok").textContent="Coche un cheval";return}
+  const pc=Object.fromEntries(hs.map(h=>[h,copRows(h)[0]]));try{await Promise.all(hs.map(h=>COL_.add({horse:h,n:COPN,date,who,t:Date.now()})));$("#ov").innerHTML="";
+   const B=n=>n+" ballot"+(n>1?"s":""),txt=hs.map(h=>{const nm=(COPH.find(c=>c[0]===h)||[])[1],pv=pc[h];return pv?nm+" avait reçu "+B(pv.n)+" de copeaux le "+dateFr(pv.date)+", il en a reçu "+B(COPN)+" le "+dateFr(date)+" ("+dd(date,pv.date)+" jour"+(dd(date,pv.date)>1?"s":"")+" après)":nm+" a reçu "+B(COPN)+" de copeaux le "+dateFr(date)+" (premier ajout noté)"}).join(". ");logAct("Copeaux",txt+".",who)}catch(e){$("#cp-ok").textContent="Échec, réessaie"}};
+}
+function urgHTML(){
+ return `<h2 style="margin-top:22px">📞 Numéros d’urgence</h2><div class="card">`+(URG.length?URG.slice().sort((a,b)=>(a.t||0)-(b.t||0)).map(u=>`<div class="hv"><span><b style="font-size:16px">${esc(u.name)}</b></span><span><a class="tel" href="tel:${esc((u.num||"").replace(/[^+\d]/g,""))}">${esc(u.num)}</a> <button class="ed" data-udel="${esc(u.id)}">✕</button></span></div>`).join(""):'<div class="empty">Aucun numéro pour l’instant.</div>')+`
+ <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><input id="ug-n" placeholder="Nom : vétérinaire, pompiers, police…" value="${esc(URD.n)}"><input id="ug-t" type="tel" placeholder="Numéro de téléphone" value="${esc(URD.t)}" style="margin-top:6px"><button class="btn" style="margin-top:8px;width:100%" data-uadd="1">Ajouter ce numéro</button></div></div>`;
+}
+function render(){
+ if(!loaded)return;
+ $("#qw").style.display=(tab==="list"||tab==="table")?"":"none";
+ let o="";
+ if(tab==="tasks")o=tview();else if(tab==="hay")o=hview();else if(tab==="infos")o=iview();else if(tab==="more")o=mview();else if(tab==="table")o=table();else if(tab==="proto")o=pview();else if(tab==="sorties")o=sview();else if(tab==="recapm")o=recapm();else if(tab==="conso")o=consoV();else if(tab==="cop")o=cview();else if(tab==="brico")o=lview("brico","🔧 Bricolage pour Ricardo","Ex : réparer la porte du box 4…");else if(tab==="achat")o=lview("achat","🛒 À acheter","Ex : copeaux, filets à foin…");else if(tab==="trecap")o=rview();
+ else if(tab==="act"){o=aview();try{localStorage.setItem("seen",Date.now())}catch(e){}$("#bdg").style.display="none"}else o=list();
+ const keep=window.scrollY;$("#main").innerHTML=o||`<div class="empty">Rien à afficher.</div>`;window.scrollTo(0,keep);
+}
+/* ---------- fiche cheval ---------- */
+function edit(h){
+ const n=!h;h=h||{name:"",cat:"poney",pk:"",gran:0,g1:0,g2:0,g3:0,note:"",comp:"",foinM:false,foin16:false,foin18:false,foinT:"sec",week:Array(7).fill("none"),every:2,lastHay:"",arrive:""};
+ const w=h.week||Array(7).fill("none"),old=JSON.parse(JSON.stringify(h));
+ $("#ov").innerHTML=`<div class="ov"><div class="sheet"><div class="grab"></div><h2 style="margin-top:0">${n?"Nouveau cheval":esc(h.name)}</h2>
+ <label>Nom</label><input id="f-name" value="${esc(h.name)}">
+ <label>Présence dans les écuries</label><select id="f-stay"><option value="perm"${h.cat!=="passage"?" selected":""}>Cheval permanent</option><option value="passage"${h.cat==="passage"?" selected":""}>Cheval de passage</option></select>
+ <div id="f-catw"><label>Catégorie</label><select id="f-cat">${CATS.filter(c=>c[0]!=="passage").map(([k,l])=>`<option value="${k}"${k===h.cat?" selected":""}>${l}</option>`).join("")}</select></div>
+ <label>Type de pré</label><select id="f-pk"><option value="">Non précisé</option>${Object.entries(PKIND).map(([k,l])=>`<option value="${k}"${k===h.pk?" selected":""}>${l}</option>`).join("")}</select>
+ <label>Granulés en litres : matin / midi / soir</label><div class="days" style="grid-template-columns:repeat(3,1fr)"><input id="f-g1" type="number" step="0.5" min="0" value="${esc(h.g1??h.gran??0)}"><input id="f-g2" type="number" step="0.5" min="0" value="${esc(h.g2??h.gran??0)}"><input id="f-g3" type="number" step="0.5" min="0" value="${esc(h.g3??h.gran??0)}"></div>
+ <label>Compléments (nom + moment de la journée)</label><div id="f-cl"></div><button type="button" class="btn alt" id="f-ca">+ Ajouter un complément</button>
+ <label>Remarques (box, quantités de foin, pré individuel…)</label><input id="f-note" value="${esc(h.note||"")}">
+ <div class="chk"><input id="f-m" type="checkbox"${h.foinM?" checked":""}>Foin le matin</div>
+ <div class="chk"><input id="f-16" type="checkbox"${h.foin16?" checked":""}>Foin à 16 h</div>
+ <div class="chk"><input id="f-18" type="checkbox"${h.foin18?" checked":""}>Foin à 18 h</div>
+ <label>Type de foin</label><select id="f-t">${Object.entries(FT).map(([k,l])=>`<option value="${k}"${k===(h.foinT||"sec")?" selected":""}>${l}</option>`).join("")}</select>
+ <label>Quantité de foin mouillé (ex : 2 poubelles, 1 filet)</label><input id="f-mq" value="${esc(h.mq||"")}">
+ <label>Pré, jour par jour</label><div class="days">${DJ.map((d,i)=>`<div><label>${d}</label><select class="f-w">${PK.map(k=>`<option value="${k}"${k===(w[i]||"none")?" selected":""}>${PRE[k]}</option>`).join("")}</select></div>`).join("")}</div>
+ <div id="f-pw"><label>Date d’arrivée</label><input id="f-ar" type="date" value="${esc(h.arrive||"")}">
+ <div class="chk"><input id="f-gone" type="checkbox"${h.gone?" checked":""}>Cheval parti (il passe dans « Chevaux masqués »)</div></div>
+ <div class="acts"><button class="btn" id="ok">Enregistrer</button><button class="btn alt" id="no">Annuler</button>${n?"":'<button class="btn del" id="del">Supprimer</button>'}</div></div></div>`;
+ $("#no").onclick=()=>$("#ov").innerHTML="";
+ const stw=()=>{const ps=$("#f-stay").value==="passage";$("#f-pw").style.display=ps?"":"none";$("#f-catw").style.display=ps?"none":""};$("#f-stay").onchange=stw;stw();
+ const cl=$("#f-cl"),MO=[["matin","Matin"],["midi","Midi"],["soir","Soir"]];
+ const row=c=>{const d=document.createElement("div");d.className="cr";d.innerHTML=`<input class="cn" placeholder="Nom du complément" value="${esc(c.n)}"><select class="cm">${MO.map(([k,l])=>`<option value="${k}"${k===c.m?" selected":""}>${l}</option>`).join("")}</select><button type="button" class="btn del cx">✕</button>`;d.querySelector(".cx").onclick=()=>d.remove();cl.appendChild(d)};
+ (h.comps||(h.comp?[{n:h.comp,m:"matin"}]:[])).forEach(row);
+ $("#f-ca").onclick=()=>row({n:"",m:"matin"});
+ $("#ok").onclick=async()=>{
+  const nm=$("#f-name").value.trim();if(!nm){$("#f-name").focus();return}
+  const ps=$("#f-stay").value==="passage",o={name:nm,cat:ps?"passage":$("#f-cat").value,pk:$("#f-pk").value,gran:0,g1:parseFloat($("#f-g1").value)||0,g2:parseFloat($("#f-g2").value)||0,g3:parseFloat($("#f-g3").value)||0,note:$("#f-note").value.trim(),comp:"",mq:$("#f-mq").value.trim(),comps:[...document.querySelectorAll(".cr")].map(r=>({n:r.querySelector(".cn").value.trim(),m:r.querySelector(".cm").value})).filter(c=>c.n),foinM:$("#f-m").checked,foin16:$("#f-16").checked,foin18:$("#f-18").checked,foinT:$("#f-t").value,
+   week:[...document.querySelectorAll(".f-w")].map(s=>s.value),lastHay:h.lastHay||"",every:h.every||2,arrive:ps?$("#f-ar").value:"",gone:ps?$("#f-gone").checked:false};
+  try{await col.doc(n?"h"+Date.now():h.id).set(o);$("#ov").innerHTML="";if(n)logAct(o.name,"nouveau cheval ajouté : "+o.name+".");else{const d=describe(old,o);if(d)logAct(o.name,d);if((old.note||"")!==(o.note||"")){const on=old.note||"",nn=o.note||"";logAct(o.name,!on?"nouvelle remarque pour "+o.name+" : « "+nn+" ».":!nn?"la remarque de "+o.name+" était « "+on+" », elle a été retirée.":"la remarque de "+o.name+" était « "+on+" », elle est maintenant « "+nn+" ».",null,true)}}}catch(x){$("#ok").textContent="Échec, réessaie"}
+ };
+ const d=$("#del");if(d)d.onclick=async()=>{if(d.dataset.s!=="1"){d.dataset.s="1";d.textContent="Confirmer la suppression";return}try{await col.doc(h.id).delete();$("#ov").innerHTML="";logAct(h.name,h.name+" a été supprimé de la liste.")}catch(x){}};
+}
+/* ---------- clics ---------- */
+$("#main").addEventListener("input",e=>{if(e.target.id==="inf-t")INFD=e.target.value;if(e.target.id==="ls-t")LD[tab]=e.target.value;if(e.target.id==="ug-n")URD.n=e.target.value;if(e.target.id==="ug-t")URD.t=e.target.value;if(e.target.id==="inf-to")INFTO=e.target.value});
+$("#main").addEventListener("click",async e=>{
+ const r=e.target.closest("tr[data-id]");if(r&&col&&!e.target.closest("button"))return edit(H.find(x=>x.id===r.dataset.id));
+ const t=e.target.closest("button");if(!t)return;const D=t.dataset;
+ if(D.go){setTab(D.go);return}
+ if(D.copadd!==undefined){copSheet(D.copadd);return}
+ if(D.copdel){if(confirm("Supprimer cette ligne ?"))try{await COL_.doc(D.copdel).delete()}catch(x){}return}
+ if(D.uadd){const n=($("#ug-n").value||"").trim(),t=($("#ug-t").value||"").trim();if(!n||!t)return;try{await UCOL.add({name:n,num:t,t:Date.now()});URD={n:"",t:""}}catch(x){}return}
+ if(D.udel){if(confirm("Supprimer ce numéro ?"))try{await UCOL.doc(D.udel).delete()}catch(x){}return}
+ if(D.ntest){const r=$("#nt-res");r.textContent="Envoi…";try{const x=await ntfyPost("🔔 Test Écurie","Si tu vois ce message téléphone fermé, les notifications marchent !",3,"bell");r.textContent=x.opaque?"Message envoyé (réponse non lisible). Regarde si ton téléphone a reçu la notification de ntfy.":x.ok?"Envoyé ✓ (code "+x.status+"). Regarde si ton téléphone a reçu la notification de ntfy.":"Échec : ntfy a répondu "+x.status+". Vérifie ta connexion internet."}catch(e){r.textContent="Envoi impossible."}return}
+ if(D.unmask){const h=H.find(x=>x.id===D.unmask);if(!h)return;try{await col.doc(h.id).update({gone:false,arrive:TODAY});logAct(h.name,h.name+" est arrivé dans les écuries.")}catch(x){}return}
+ if(D.ladd){const v=($("#ls-t").value||"").trim();if(!v)return;const w=await ensureWho();try{await LCOL.add({k:D.ladd,txt:v,done:false,who:w,t:Date.now()});LD[D.ladd]=""}catch(x){}return}
+ if(D.ltg){const x=LST.find(y=>y.id===D.ltg);if(x)try{await LCOL.doc(x.id).update({done:!x.done})}catch(e){}return}
+ if(D.ldel){try{await LCOL.doc(D.ldel).delete()}catch(e){}return}
+ if(D.lclr){const a=LST.filter(y=>y.k===D.lclr&&y.done);if(a.length&&confirm("Supprimer les "+a.length+" éléments cochés ?"))try{await Promise.all(a.map(y=>LCOL.doc(y.id).delete()))}catch(e){}return}
+ if(D.sd!==undefined){SD=+D.sd;render();return}
+ if(!col)return;
+ if(t.id==="add")return edit(null);
+ if(D.copy){try{await navigator.clipboard.writeText(D.copy);t.textContent="Copié ✓"}catch(x){}return}
+ if(D.wk){wk+=+D.wk;openD=null;render();return}
+ if(D.od!==undefined){const c=openD??(wk===0?TI:-1);openD=c===+D.od?-1:+D.od;render();return}
+ if(D.ck){const k=D.ck,s=TI2[k]||{};try{if(s.done){if(s.who!==undefined)await IC.doc(k).set({...s,done:false});else await IC.doc(k).delete()}else await IC.doc(k).set({...s,done:true,tk:D.tk,d:D.ds})}catch(x){}return}
+ if(D.wo){pick(D.wo,D.tk,D.ds);return}
+ if(D.et){tedit(TK.find(x=>x.id===D.et));return}
+ if(D.nt){tedit(null,D.nt);return}
+ if(D.nw){tedit(null,null,true);return}
+ if(D.wa){const d=new Date(),h=String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0");window.open("https://wa.me/?text="+encodeURIComponent("🚨 Colique : piqûre de Calmagine faite à "+h+" pour "),"_blank");return}
+ if(D.hayadd!==undefined){haySheet(D.hayadd);return}
+ if(D.haydel){if(confirm("Supprimer cette ligne ?"))try{await Promise.all(D.haydel.split(",").map(i=>HCOL.doc(i).delete()))}catch(x){}return}
+ if(D.chme){ME="";try{localStorage.removeItem("me")}catch(e){}await ensureWho();render();return}
+ if(D.infoadd){const v=($("#inf-t").value||"").trim();if(!v)return;const w=await ensureWho();try{const to=$("#inf-to").value;await ICOL.add({t:Date.now(),who:w,txt:v,to});INFD="";INFTO="";ntfyPost("ℹ️ Info pour "+(to||"tout le monde"),w+" : "+v,3,"information_source");waToast("Info pour "+(to||"tout le monde")+" ("+w+") : "+v)}catch(x){}return}
+ if(D.infodel){if(confirm("Supprimer cette info ?"))try{await ICOL.doc(D.infodel).delete()}catch(x){}return}
+ if(D.doc){docEdit(D.doc);return}
+ if(t.dataset.id)edit(H.find(x=>x.id===t.dataset.id));
+});
+$("#ov").addEventListener("click",async e=>{
+ if(e.target.classList.contains("ov")&&!e.target.dataset.nc){$("#ov").innerHTML="";return}
+ const t=e.target.closest("[data-pick]");if(!t||!IC)return;const k=t.dataset.k,s=TI2[k]||{};try{await IC.doc(k).set({...s,who:t.dataset.pick,tk:t.dataset.tk,d:t.dataset.ds});$("#ov").innerHTML=""}catch(x){}});
+/* ---------- glisser pour fermer ---------- */
+(()=>{let sh=null,sx=0,sy=0,dx=0,dy=0;const ov=$("#ov");
+ ov.addEventListener("touchstart",e=>{sh=e.target.closest(".sheet");if(!sh||sh.closest("[data-nc]")){sh=null;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=dy=0;sh.style.transition="none"},{passive:true});
+ ov.addEventListener("touchmove",e=>{if(!sh)return;const t=e.touches[0];dx=t.clientX-sx;dy=t.clientY-sy;
+  if(Math.abs(dy)>=Math.abs(dx)&&dy>0&&sh.scrollTop<=0)sh.style.transform="translateY("+dy+"px)";else if(Math.abs(dx)>Math.abs(dy)&&dx>0)sh.style.transform="translateX("+dx+"px)"},{passive:true});
+ ov.addEventListener("touchend",()=>{if(!sh)return;const c=(dy>110&&Math.abs(dy)>=Math.abs(dx)&&sh.scrollTop<=0)||(dx>110&&Math.abs(dx)>Math.abs(dy));if(c)$("#ov").innerHTML="";else{sh.style.transition="transform .2s";sh.style.transform=""}sh=null})})();
+/* ---------- données ---------- */
+const FB={apiKey:"AIzaSyANftBwZV7_MQpNNBBFbQlyG7OL1J3a8kc",authDomain:"ecurie-les-petits-chevaux.firebaseapp.com",projectId:"ecurie-les-petits-chevaux",storageBucket:"ecurie-les-petits-chevaux.firebasestorage.app",messagingSenderId:"201322642740",appId:"1:201322642740:web:c236f445a2cef263e53961"};
+const WK=[0,1,2,3,4],A7=[0,1,2,3,4,5,6];
+const T=(id,title,days,time,order,x)=>({id,d:{title,days,time:time||"",order,date:"",who:"",...(x||{})}});
+const NEWT=[
+ T("m-deaster","Mettre le foin",A7,"09:00",1,{horses:["deaster"]}),
+ T("m-nourrir","Nourrir les chevaux",A7,"09:00",2),
+ T("m-comp","Compléments alimentaires",A7,"09:00",3,{auto:"compsM"}),
+ T("m-akyda","Nourrir",A7,"09:00",4,{horses:["akyda"]}),
+ T("m-foinsec","Mettre le foin sec aux chevaux qui en ont",A7,"09:00",5,{auto:"foinMs"}),
+ T("m-foinmouille","Mettre le foin mouillé (quantités)",A7,"09:00",6,{auto:"foinMm"}),
+ T("m-hay","Foin du full pré à mettre",A7,"09:00",7,{auto:"hayDue"}),
+ T("m-945c","Changer les couvertures",WK,"09:45",1,{horses:["haribo","comete","happy","califa","chouchen","baccara","joker","itsy"]}),
+ T("m-945a","Sortir au pré collectif : poneys et shetlands de club",WK,"09:45",2,{auto:"outCollectif"}),
+ T("m-945b","Sortir au pré individuel",WK,"09:45",3,{auto:"outInd"}),
+ T("m-945d","Sortir les chevaux de propriétaires",WK,"09:45",4,{auto:"outProp"}),
+ T("m-10a","Mettre le foin dans tous les boxs vides",WK,"10:00",1),
+ T("m-10b","Vider les poubelles à crottins",WK,"10:00",2),
+ T("m-10c","Faire les boxs en copeaux",WK,"10:00",3,{sub:"Deaster, Éclair"}),
+ T("m-10d","Préparer les foins mouillés",WK,"10:00",4,{auto:"mouille"}),
+ T("lu-bacs","Faire le tour des bacs à eau : nettoyer et remplir",[0],"10:00",5),
+ T("ve-repailler","Repailler",[4],"10:30",1),
+ T("ma-boxs","Nettoyer mangeoires, abreuvoirs et toiles d’araignée de tous les boxs",[1],"11:30",1),
+ T("midi-nourrir","Nourrir",WK,"12:00",1,{horses:["casouna","camila","fitals"]}),
+ T("midi-rentrer","Rentrer",WK,"12:00",2,{horses:["casouna"]}),
+ T("midi-out","Sortir les chevaux qui ont du foin le matin",WK,"12:00",3,{auto:"outMidi"}),
+ T("midi-poneys","Rentrer les poneys de club (pas les shetlands)",WK,"12:00",4,{auto:"inPoney"}),
+ T("ma-brouette","Remplir la brouette à grain",[1],"12:00",5),
+ T("m-1230","Mettre le foin dans les boxs restants + balais",WK,"12:30",1),
+ T("ma-14a","Remettre du foin dans les prés : fond, stabulation et devant la graineterie",[1],"14:00",1),
+ T("ma-14b","Appeler pour vider la fumière et faire le point sur les stocks de foin et de paille",[1],"14:00",2,{who:"Chloé"}),
+ T("m-15a","Rentrer tous les chevaux qui sont encore au pré",WK,"15:00",1,{auto:"inAll"}),
+ T("m-15b","Curer les pieds des chevaux de propriétaires",WK,"15:00",2,{auto:"curer"}),
+ T("m-1530","Changer toutes les couvertures",WK,"15:30",1),
+ T("m-16","Préparer le foin mouillé du lendemain",WK,"16:00",1,{auto:"mouille"}),
+ T("lu-17","Sortir et vider la poubelle (humain)",[0],"17:00",1),
+ T("s-nourrir","Nourrir tout le monde",A7,"17:30",1),
+ T("s-comp","Compléments alimentaires",A7,"17:30",2,{auto:"compsS"}),
+ T("s-seaux","Retirer les seaux des boxs et ramener à la graineterie ceux des chevaux qui ont des compléments",A7,"17:45",1,{auto:"withComps"}),
+ T("s-foin18","Foin du soir",A7,"18:00",1,{auto:"foin18"}),
+ T("me-admin","Point administratif",[2],"",1,{who:"Chloé + Angeline"}),
+ T("me-tour","Faire un tour des prés et des écuries",[2],"",2,{who:"Angeline"}),
+ T("w-bureau","Ranger le bureau",[],"",1,{weekly:true}),
+ T("w-toilettes","Nettoyer les toilettes",[],"",2,{weekly:true}),
+ T("w-crottin","Ramasser le crottin dans l’allée",[],"",3,{weekly:true}),
+ T("w-fumiere","Nettoyer la fumière",[],"",4,{weekly:true})];
+const HFIX={};
+["adria","blitz","califa","caribou","comete","cool","cooper","happy","haribo","ilaptiens","jasmine","joshua","lila","litchi","mikado","nino","nuage","romeo","thebes","violette","camila"].forEach(i=>HFIX[i]={pk:"collectif"});
+["hermine","chouchen","fitals"].forEach(i=>HFIX[i]={pk:"individuel"});
+["baratin","baccara","deaster","joker","itsy","casouna","akyda"].forEach(i=>HFIX[i]={pk:"proprio"});
+["darling","lulu","havane"].forEach(i=>HFIX[i]={pk:"fullpre"});
+Object.assign(HFIX.deaster,{foin18:true,mq:"1 filet"});Object.assign(HFIX.itsy,{foin18:true});Object.assign(HFIX.baccara,{mq:"2 poubelles"});
+async function migrate(fs){
+ const mr=fs.collection("meta").doc("tasksV3");if((await mr.get()).exists)return;
+ const old=await TC.get(),hs=await col.get(),have=new Set(hs.docs.map(d=>d.id)),b=fs.batch();
+ old.docs.forEach(d=>b.delete(d.ref));NEWT.forEach(t=>b.set(TC.doc(t.id),t.d));
+ Object.entries(HFIX).forEach(([id,d])=>{if(have.has(id))b.set(col.doc(id),d,{merge:true})});
+ b.set(mr,{done:true,t:Date.now()});await b.commit()}
+async function migrate5(fs){
+ const mr=fs.collection("meta").doc("gone1");if((await mr.get()).exists)return;
+ const hs=await col.get(),b=fs.batch();
+ hs.docs.forEach(d=>{if(["hermine","mimosa"].includes(d.id)&&d.data().gone===undefined)b.set(d.ref,{gone:true,cat:"passage"},{merge:true})});
+ b.set(mr,{done:true,t:Date.now()});await b.commit()}
+async function migrate6(fs){
+ const mr=fs.collection("meta").doc("urg1");if((await mr.get()).exists)return;
+ const b=fs.batch(),u=fs.collection("urg"),L=[["Vétérinaire (urgence)","06 71 62 54 32"],["Pompiers","18"],["SAMU","15"],["Police / Gendarmerie","17"],["Urgence européenne","112"]];
+ L.forEach(([name,num],i)=>b.set(u.doc("d"+i),{name,num,t:i+1}));b.set(mr,{done:true,t:Date.now()});await b.commit()}
+async function migrate4(fs){
+ const mr=fs.collection("meta").doc("tasksV4");if((await mr.get()).exists)return;
+ const b=fs.batch(),ids=["m-deaster","m-akyda","m-10c","midi-nourrir","midi-rentrer","m-16"];
+ const tk=await TC.get(),have=new Set(tk.docs.map(d=>d.id));
+ NEWT.filter(t=>ids.includes(t.id)&&have.has(t.id)).forEach(t=>{const {title,horses,sub,auto}=t.d;const u={title};if(horses)u.horses=horses;if(sub)u.sub=sub;if(auto)u.auto=auto;b.set(TC.doc(t.id),u,{merge:true})});
+ b.set(mr,{done:true,t:Date.now()});await b.commit()}
+const SEED={"horses":{"adria":{"name":"Adria","cat":"poney","g1":1,"g2":1,"g3":1,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"Pré individuel côté shetlands","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"akyda":{"name":"Akyda","cat":"proprio","g1":1,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"sec","week":["jour","jour","jour","jour","jour","jour","jour"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"baccara":{"name":"Baccara","cat":"proprio","g1":2,"g2":1,"g3":2,"foinM":true,"foin16":true,"foinT":"mouille","week":["jour","jour","jour","jour","jour","none","none"],"note":"Foin : 1 poubelle le matin, 2 poubelles mouillées à 16 h","comps":[],"mq":"2 poubelles à 16 h","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"baratin":{"name":"Baratin","cat":"proprio","g1":2,"g2":1,"g3":2,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[{"n":"1 dosette articulaire","m":"matin"}],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"blitz":{"name":"Blitz","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"califa":{"name":"Califa","cat":"poney","g1":2,"g2":1,"g3":2,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"camila":{"name":"Camila","cat":"poney","g1":1,"g2":1,"g3":1,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"caribou":{"name":"Caribou","cat":"poney","g1":1,"g2":1,"g3":1,"foinM":false,"foin16":true,"foinT":"mouille","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"casouna":{"name":"Cadouna","cat":"proprio","g1":2,"g2":1,"g3":2,"foinM":false,"foin16":true,"foinT":"sec","week":["matin","matin","matin","matin","matin","none","none"],"note":"Rentre du pré à midi","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"chouchen":{"name":"Chouchen","cat":"proprio","g1":1,"g2":1,"g3":1,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"Paddock individuel avec cloches","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"comete":{"name":"Comète","cat":"poney","g1":2,"g2":1,"g3":2,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"cool":{"name":"Cool","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"cooper":{"name":"Cooper","cat":"poney","g1":0,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"sec","week":["jour","jour","jour","jour","jour","jour","jour"],"note":"Foin dans la stabulation la nuit","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"darling":{"name":"Darling","cat":"fullpre","g1":0,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"sec","week":["jour","jour","jour","jour","jour","jour","jour"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"deaster":{"name":"Deaster","cat":"proprio","g1":0,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"mouille","week":["jour","jour","jour","jour","jour","none","none"],"note":"Box copeaux : à refaire 1 fois par jour minimum. 4 filets de foin mouillé par jour. Pas de grain","comps":[],"mq":"4 filets par jour","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"fitals":{"name":"Fitals","cat":"poney","g1":2,"g2":1,"g3":2,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"happy":{"name":"Happy","cat":"poney","g1":2,"g2":1,"g3":2,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"haribo":{"name":"Haribo","cat":"poney","g1":2,"g2":1,"g3":2,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"havane":{"name":"Havane","cat":"fullpre","g1":0,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"sec","week":["jour","jour","jour","none","jour","jour","jour"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"hermine":{"name":"Hermine","cat":"passage","g1":2,"g2":1,"g3":2,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"ilaptiens":{"name":"Imaptiens","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"itsy":{"name":"Itsy","cat":"proprio","g1":1,"g2":1,"g3":1,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"Pure Feed","comps":[{"n":"Ekygard 1.5","m":"matin"},{"n":"Ekygard 1.5","m":"soir"},{"n":"Huile de lin 60 ml","m":"matin"}],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"jasmine":{"name":"Jasmine","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"joker":{"name":"Joker","cat":"proprio","g1":1,"g2":1,"g3":1,"foinM":true,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"joshua":{"name":"Joshua","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"lila":{"name":"Lila","cat":"poney","g1":1,"g2":1,"g3":1,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"litchi":{"name":"Litchi","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"lulu":{"name":"Lulu","cat":"fullpre","g1":0,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"sec","week":["jour","jour","jour","jour","jour","jour","jour"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"mikado":{"name":"Mikado","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"mimosa":{"name":"Mimosa","cat":"passage","g1":0,"g2":0,"g3":0,"foinM":false,"foin16":false,"foinT":"sec","week":["none","none","none","none","none","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"nino":{"name":"Nino","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":false,"foin16":false,"foinT":"sec","week":["jour","jour","jour","jour","jour","jour","jour"],"note":"Foin dans la stabulation la nuit","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"nuage":{"name":"Nuage","cat":"poney","g1":1,"g2":1,"g3":1,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"romeo":{"name":"Roméo","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":true,"foin16":true,"foinT":"sec","week":["aprem","aprem","aprem","aprem","aprem","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"thebes":{"name":"Thebes","cat":"shetland","g1":0.5,"g2":0.5,"g3":0.5,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""},"violette":{"name":"Violette","cat":"poney","g1":1,"g2":1,"g3":1,"foinM":false,"foin16":true,"foinT":"sec","week":["jour","jour","jour","jour","jour","none","none"],"note":"","comps":[],"mq":"","arrive":"","comp":"","every":2,"gran":0,"lastHay":""}}};
+(async()=>{
+ if(!window.firebase){$("#main").innerHTML='<div class="empty">Connexion impossible. Vérifie internet et recharge la page.</div>';return}
+ firebase.initializeApp(FB);const fs=firebase.firestore();FS=fs;
+ col=fs.collection("horses");TC=fs.collection("tasks");IC=fs.collection("tinst");HCOL=fs.collection("hay");ICOL=fs.collection("infos");DCOL=fs.collection("docs");
+ let first=true;
+ fs.collection("activity").orderBy("t","desc").limit(60).onSnapshot(sn=>{ACT=sn.docs.map(d=>({...d.data(),id:d.id}));if(!first)sn.docChanges().forEach(c=>{if(c.type==="added"&&!c.doc.metadata.hasPendingWrites){const a=c.doc.data();if(a.who!==ME&&a.t>Date.now()-60000)toast(a)}});first=false;badge();if(tab==="act")render()});
+ HCOL.onSnapshot(s=>{HAY=s.docs.map(d=>({...d.data(),id:d.id}));render()});
+ ICOL.onSnapshot(s=>{INF=s.docs.map(d=>({...d.data(),id:d.id}));if(tab==="infos"&&document.activeElement&&document.activeElement.id==="inf-t")return;render()});
+ LCOL=FS.collection("todo");LCOL.onSnapshot(s=>{LST=s.docs.map(d=>({...d.data(),id:d.id}));if((tab==="brico"||tab==="achat")&&document.activeElement&&document.activeElement.id==="ls-t")return;render()});
+ COL_=FS.collection("cop");COL_.onSnapshot(s=>{COP=s.docs.map(d=>({...d.data(),id:d.id}));render()});
+ UCOL=FS.collection("urg");UCOL.onSnapshot(s=>{URG=s.docs.map(d=>({...d.data(),id:d.id}));if(tab==="proto"&&document.activeElement&&/^ug-/.test(document.activeElement.id||""))return;render()});
+ DCOL.onSnapshot(s=>{DOC={};s.docs.forEach(d=>DOC[d.id]=d.data());render()});
+ try{await migrate(fs)}catch(e){}
+ try{await migrate4(fs)}catch(e){}
+ try{await migrate5(fs)}catch(e){}
+ try{await migrate6(fs)}catch(e){}
+ TC.onSnapshot(s=>{TK=s.docs.map(d=>({...d.data(),id:d.id}));render()});
+ IC.onSnapshot(s=>{TI2={};s.docs.forEach(d=>TI2[d.id]=d.data());render()});
+ const t=setTimeout(()=>{if(!loaded){$("#main").innerHTML='<div class="empty">Connexion lente… réessaie dans un instant.</div>'}},10000);
+ let seeding=false;
+ col.onSnapshot(async s=>{
+  if(s.empty&&!s.metadata.fromCache&&!seeding){
+   const m=await fs.collection("meta").doc("seed").get();
+   if(!m.exists){seeding=true;$("#main").innerHTML='<div class="empty">Première ouverture : import des chevaux…</div>';
+    const b=fs.batch();Object.entries(SEED.horses).forEach(([id,d])=>b.set(col.doc(id),{...d,...(HFIX[id]||{})}));b.set(fs.collection("meta").doc("seed"),{done:true});
+    try{await b.commit()}catch(e){$("#main").innerHTML='<div class="empty">Import impossible : vérifie que Firestore est en mode test.</div>'}
+    return}
+  }
+  clearTimeout(t);loaded=true;H=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{$("#main").innerHTML='<div class="empty">Impossible de charger les données. Vérifie les règles Firestore.</div>'});
+})();
+
+</script>
+</body>
+</html>
